@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ドット絵でゲームデザイン入門</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e27;
+    --bg-2: #141a3e;
+    --panel: #1a2154;
+    --ink: #f7f3ff;
+    --muted: #a8b0de;
+    --cyan: #5ff1ff;
+    --magenta: #ff5fae;
+    --yellow: #ffdf3d;
+    --green: #5ff77d;
+    --orange: #ff9f45;
+    --grid: rgba(95, 241, 255, 0.08);
+    --font-jp: "M PLUS Rounded 1c", "DotGothic16", system-ui, sans-serif;
+    --font-pixel: "DotGothic16", "Press Start 2P", monospace;
+    --font-retro: "Press Start 2P", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #000; }
+  body { font-family: var(--font-jp); color: var(--ink); }
+
+  section.slide {
+    background:
+      radial-gradient(ellipse at 50% -20%, #2a1f5c 0%, transparent 60%),
+      radial-gradient(ellipse at 100% 100%, #1a3a5c 0%, transparent 50%),
+      linear-gradient(180deg, #0a0e27 0%, #141a3e 100%);
+    color: var(--ink);
+    padding: 72px 96px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ピクセルグリッド背景 */
+  section.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.6;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+  }
+
+  .eyebrow {
+    font-family: var(--font-retro);
+    font-size: 24px;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 12px rgba(95,241,255,0.5);
+  }
+
+  h1, h2, h3 { margin: 0; font-family: var(--font-jp); font-weight: 800; letter-spacing: 0.02em; }
+  h1 { font-size: 88px; line-height: 1.05; }
+  h2 { font-size: 64px; line-height: 1.1; }
+  h3 { font-size: 36px; line-height: 1.2; }
+
+  .subtitle { font-size: 28px; color: var(--muted); font-weight: 500; }
+
+  p { font-size: 26px; line-height: 1.6; margin: 0; }
+
+  .retro-tag {
+    display: inline-block;
+    font-family: var(--font-retro);
+    font-size: 24px;
+    padding: 10px 18px;
+    border: 2px solid var(--cyan);
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    background: rgba(95,241,255,0.08);
+    text-transform: uppercase;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--panel);
+    border: 2px solid rgba(95,241,255,0.3);
+    border-radius: 4px;
+    font-family: var(--font-pixel);
+    font-size: 24px;
+  }
+
+  /* ピクセル・ドット表示 */
+  .pixel-art {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .pixel-canvas { image-rendering: pixelated; }
+
+  /* ステップ番号バッジ */
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: var(--yellow);
+    color: #0a0e27;
+    font-family: var(--font-retro);
+    font-size: 28px;
+    border-radius: 8px;
+    box-shadow: 6px 6px 0 #8b6a00;
+    flex-shrink: 0;
+  }
+  .step-num.m { background: var(--magenta); color: #fff; box-shadow: 6px 6px 0 #8b1a5c; }
+  .step-num.c { background: var(--cyan); color: #0a0e27; box-shadow: 6px 6px 0 #0a7a85; }
+  .step-num.g { background: var(--green); color: #0a0e27; box-shadow: 6px 6px 0 #0a7a3a; }
+
+  /* パネル */
+  .panel {
+    background: rgba(26, 33, 84, 0.75);
+    border: 3px solid rgba(95, 241, 255, 0.3);
+    border-radius: 12px;
+    padding: 32px;
+    backdrop-filter: blur(8px);
+    position: relative;
+  }
+  .panel.yellow { border-color: var(--yellow); }
+  .panel.magenta { border-color: var(--magenta); }
+  .panel.green { border-color: var(--green); }
+
+  /* ボタン風 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 24px;
+    font-family: var(--font-pixel);
+    font-size: 24px;
+    background: var(--cyan);
+    color: #0a0e27;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #0a7a85;
+    transition: transform 0.08s, box-shadow 0.08s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #0a7a85; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a7a85; }
+  .btn.magenta { background: var(--magenta); color: #fff; box-shadow: 0 6px 0 #8b1a5c; }
+  .btn.magenta:active { box-shadow: 0 2px 0 #8b1a5c; }
+  .btn.yellow { background: var(--yellow); color: #0a0e27; box-shadow: 0 6px 0 #8b6a00; }
+  .btn.yellow:active { box-shadow: 0 2px 0 #8b6a00; }
+
+  /* スライダー */
+  input[type=range].pixel-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: #141a3e;
+    border: 2px solid var(--cyan);
+    border-radius: 0;
+    outline: none;
+  }
+  input[type=range].pixel-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    background: var(--yellow);
+    border: 3px solid #0a0e27;
+    cursor: pointer;
+  }
+  input[type=range].pixel-slider::-moz-range-thumb {
+    width: 32px;
+    height: 32px;
+    background: var(--yellow);
+    border: 3px solid #0a0e27;
+    cursor: pointer;
+  }
+
+  /* キラキラ */
+  @keyframes sparkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  .sparkle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--yellow);
+    animation: sparkle 1.6s infinite;
+  }
+
+  /* ぴょこぴょこ */
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .bob { animation: bob 1.4s ease-in-out infinite; }
+  .bob-slow { animation: bob 2.2s ease-in-out infinite; }
+
+  /* 点滅 */
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .blink { animation: blink 1s steps(1) infinite; }
+
+  /* ————————————————— SLIDE 1: タイトル ————————————————— */
+  .slide-1 {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 32px;
+  }
+  .slide-1 .title-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    z-index: 2;
+  }
+  .slide-1 .mega-title {
+    font-family: var(--font-jp);
+    font-weight: 800;
+    font-size: 120px;
+    line-height: 0.95;
+    color: var(--yellow);
+    text-shadow:
+      6px 6px 0 var(--magenta),
+      12px 12px 0 rgba(0,0,0,0.4);
+  }
+  .slide-1 .mega-sub {
+    font-family: var(--font-jp);
+    font-weight: 800;
+    font-size: 88px;
+    color: var(--cyan);
+    text-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  }
+  .slide-1 .character-row {
+    display: flex;
+    gap: 60px;
+    align-items: flex-end;
+    margin-top: 20px;
+  }
+  .slide-1 .press-start {
+    margin-top: 24px;
+    font-family: var(--font-retro);
+    font-size: 24px;
+    color: var(--cyan);
+  }
+  .slide-1 .grade-tag {
+    font-family: var(--font-retro);
+    font-size: 24px;
+    color: var(--magenta);
+    letter-spacing: 0.2em;
+  }
+
+  /* ————————————————— SLIDE 2: 目標 ————————————————— */
+  .slide-2 { gap: 36px; }
+  .slide-2 .header { display: flex; align-items: baseline; gap: 24px; z-index: 1; }
+  .slide-2 .goals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    flex: 1;
+    z-index: 1;
+  }
+  .slide-2 .goal-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 32px;
+  }
+  .slide-2 .goal-card .num {
+    font-family: var(--font-retro);
+    font-size: 56px;
+    line-height: 1;
+  }
+  .slide-2 .goal-card h3 { font-size: 32px; }
+  .slide-2 .goal-card p { font-size: 24px; color: var(--muted); }
+  .slide-2 .goal-card .art {
+    margin-top: auto;
+    display: flex;
+    justify-content: center;
+    padding-top: 16px;
+  }
+  .slide-2 .banner {
+    margin-top: auto;
+    padding: 20px 32px;
+    background: var(--yellow);
+    color: #0a0e27;
+    font-family: var(--font-jp);
+    font-weight: 800;
+    font-size: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* ————————————————— SLIDE 3: ピクセルって？ ————————————————— */
+  .slide-3 { gap: 32px; }
+  .slide-3 .body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    flex: 1;
+    align-items: center;
+    z-index: 1;
+  }
+  .slide-3 .explain ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .slide-3 .explain li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 24px;
+  }
+  .slide-3 .explain li::before {
+    content: "■";
+    color: var(--cyan);
+    font-size: 24px;
+    margin-top: 6px;
+  }
+  .slide-3 .zoom-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 32px;
+  }
+  .slide-3 .zoom-label {
+    font-family: var(--font-retro);
+    font-size: 24px;
+    color: var(--yellow);
+  }
+
+  /* ————————————————— SLIDE 4: 8x8 ————————————————— */
+  .slide-4 { gap: 28px; }
+  .slide-4 .main {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+    flex: 1;
+    z-index: 1;
+  }
+  .slide-4 .char-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .slide-4 .char-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px;
+  }
+  .slide-4 .char-card .label {
+    font-family: var(--font-pixel);
+    font-size: 24px;
+    color: var(--yellow);
+  }
+  .slide-4 .big-num {
+    font-family: var(--font-retro);
+    font-size: 72px;
+    color: var(--magenta);
+    line-height: 1;
+    text-shadow: 4px 4px 0 rgba(255,95,174,0.3);
+  }
+
+  /* ————————————————— SLIDE 5,6: 16x16, 32x32 ————————————————— */
+  .slide-evolve .body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    flex: 1;
+    align-items: center;
+    z-index: 1;
+  }
+  .slide-evolve ul { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 14px; }
+  .slide-evolve li { display: flex; gap: 12px; font-size: 24px; }
+  .slide-evolve li::before { content: "▶"; color: var(--green); }
+  .slide-evolve .hero-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 36px;
+  }
+
+  /* ————————————————— SLIDE 7: 進化比較 ————————————————— */
+  .slide-7 .row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    flex: 1;
+    align-items: center;
+    z-index: 1;
+  }
+  .slide-7 .compare-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+  }
+  .slide-7 .compare-card .size {
+    font-family: var(--font-retro);
+    font-size: 24px;
+    color: var(--cyan);
+  }
+  .slide-7 .compare-card .note {
+    font-size: 24px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .slide-7 .arrow {
+    text-align: center;
+    font-size: 28px;
+    color: var(--muted);
+    margin-top: 24px;
+    z-index: 1;
+  }
+
+  /* ————————————————— SLIDE 8: 3D ————————————————— */
+  .slide-8 .body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    flex: 1;
+    align-items: center;
+    z-index: 1;
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+  .polygon-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .polygon-stage {
+    width: 460px;
+    height: 460px;
+    max-height: 460px;
+    background: #0a0e27;
+    border: 3px solid var(--cyan);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .polygon-stage svg { width: 90%; height: 90%; }
+
+  /* ————————————————— SLIDE 9: エディタ ————————————————— */
+  .slide-9 .body {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 36px;
+    flex: 1;
+    z-index: 1;
+  }
+  .slide-9 .tips { display: flex; flex-direction: column; gap: 14px; }
+  .slide-9 .tip {
+    display: flex;
+    gap: 18px;
+    padding: 18px 22px;
+    background: rgba(26, 33, 84, 0.6);
+    border-left: 6px solid var(--yellow);
+    border-radius: 4px;
+  }
+  .slide-9 .tip .tn {
+    font-family: var(--font-retro);
+    font-size: 24px;
+    color: var(--yellow);
+    flex-shrink: 0;
+    width: 28px;
+  }
+  .slide-9 .tip .tb { font-size: 24px; line-height: 1.5; }
+  .slide-9 .tip .tb b { color: var(--cyan); }
+  .slide-9 .editor-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .slide-9 .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .slide-9 .swatches {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: #0a0e27;
+    border: 2px solid var(--cyan);
+    border-radius: 4px;
+  }
+  .slide-9 .swatch {
+    width: 36px;
+    height: 36px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .slide-9 .swatch.active { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .slide-9 .canvas-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    background: #0a0e27;
+    border: 3px solid var(--cyan);
+    border-radius: 8px;
+  }
+  .slide-9 #pixel-editor {
+    display: grid;
+    gap: 0;
+    background: #2a2e47;
+    border: 2px solid #3a3f5e;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: none;
+  }
+  .slide-9 .cell {
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .slide-9 .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .slide-9 .preset-btn {
+    padding: 8px 14px;
+    font-family: var(--font-pixel);
+    font-size: 24px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 2px solid rgba(95,241,255,0.4);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .slide-9 .preset-btn:hover { background: rgba(95,241,255,0.15); }
+
+  /* ————————————————— SLIDE 10: まとめ ————————————————— */
+  .slide-10 { gap: 24px; }
+  .slide-10 .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 24px;
+    flex: 1;
+    z-index: 1;
+  }
+  .slide-10 .summary-card {
+    display: flex;
+    gap: 24px;
+    padding: 28px;
+    align-items: flex-start;
+  }
+  .slide-10 .summary-card .sn {
+    font-family: var(--font-retro);
+    font-size: 36px;
+    color: var(--yellow);
+    flex-shrink: 0;
+  }
+  .slide-10 .summary-card h3 { font-size: 28px; margin-bottom: 8px; }
+  .slide-10 .summary-card p { font-size: 24px; color: var(--muted); line-height: 1.55; }
+  .slide-10 .final {
+    padding: 28px 40px;
+    background: linear-gradient(90deg, var(--magenta), var(--yellow));
+    color: #0a0e27;
+    border-radius: 12px;
+    font-family: var(--font-jp);
+    font-weight: 800;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 1;
+  }
+
+  /* ピクセルアートのショーケース */
+  .pixel-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .pixel-stage .cap {
+    font-family: var(--font-retro);
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* グリッドオーバーレイ */
+  .with-grid {
+    position: relative;
+  }
+  .with-grid .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
+    pointer-events: none;
+  }
+
+  /* 方眼紙スタイル */
+  .graph-paper {
+    background:
+      linear-gradient(rgba(0,0,0,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.08) 1px, transparent 1px);
+  }
+
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- SLIDE 1: タイトル -->
+  <section class="slide slide-1" data-label="タイトル">
+    <div class="title-stack">
+      <span class="grade-tag" style="font-size: 26px;">★ SHOGAKUSEI GAME ACADEMY ★</span>
+      <div class="mega-title">ドット絵で<br>学ぼう！</div>
+      <div class="mega-sub">ゲームデザイン入門</div>
+      <div class="character-row" id="title-chars"></div>
+      <div class="press-start blink">▸ PRESS START ◂</div>
+      <div style="font-size: 28px; color: var(--muted); margin-top:12px;">
+        小学校高学年向け ／ ５〜１０ぷんで読めます
+      </div>
+    </div>
+    <!-- キラキラ -->
+    <div class="sparkle" style="top:10%; left:12%;"></div>
+    <div class="sparkle" style="top:20%; right:15%; animation-delay:.3s;"></div>
+    <div class="sparkle" style="bottom:15%; left:10%; animation-delay:.7s;"></div>
+    <div class="sparkle" style="bottom:25%; right:12%; animation-delay:1s;"></div>
+  </section>
+
+  <!-- SLIDE 2: 今日のもくひょう -->
+  <section class="slide slide-2" data-label="もくひょう">
+    <div class="header">
+      <span class="retro-tag">LEVEL 1 ・ 目標</span>
+    </div>
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <h1 style="font-size: 76px;">今日の<span style="color: var(--yellow);">もくひょう</span></h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">この教材でわかる ３つのこと</p>
+    <div class="goals">
+      <div class="panel goal-card">
+        <div class="num" style="color: var(--yellow);">01</div>
+        <h3>ピクセルって<br>なに？</h3>
+        <p style="font-size: 24px;">ゲームの絵の、いちばん小さな「つぶ」。<br>それが集まって絵になる しくみを知ろう。</p>
+        <div class="art"><canvas class="pixel-canvas" data-art="smile_8" width="120" height="120"></canvas></div>
+      </div>
+      <div class="panel goal-card magenta">
+        <div class="num" style="color: var(--magenta);">02</div>
+        <h3>ドット絵の<br>れきし</h3>
+        <p style="font-size: 24px;">８×８、１６×１６、３２×３２…<br>昔のゲームキャラの ひみつを探ろう。</p>
+        <div class="art"><canvas class="pixel-canvas" data-art="hero_16" width="128" height="128"></canvas></div>
+      </div>
+      <div class="panel goal-card green">
+        <div class="num" style="color: var(--green);">03</div>
+        <h3>ドット絵から<br>３Ｄ へ</h3>
+        <p style="font-size: 24px;">どうやって、あんな なめらかな<br>今のゲーム画面になったの？</p>
+        <div class="art"><svg width="120" height="120" viewBox="0 0 100 100"><polygon points="50,10 90,35 80,85 20,85 10,35" fill="#5ff77d" stroke="#0a0e27" stroke-width="2"/><polygon points="50,10 90,35 50,50" fill="#9bfaa9" stroke="#0a0e27" stroke-width="1.5"/><polygon points="10,35 50,50 20,85" fill="#2fc54a" stroke="#0a0e27" stroke-width="1.5"/></svg></div>
+      </div>
+    </div>
+    <div class="banner">
+      <span style="font-family: var(--font-retro); font-size: 24px;">★ BONUS</span>
+      <span>さいごにブラウザの中で じっさいにドット絵を描いてみよう！</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: ピクセルってなに？ -->
+  <section class="slide slide-3" data-label="ピクセル">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">STAGE 1-1</span>
+      <h1 style="font-size: 72px;">ピクセルって、<span style="color: var(--cyan);">なに？</span></h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">ゲームの画面は、小さな「マス」の集まり</p>
+    <div class="body">
+      <div class="explain">
+        <ul>
+          <li>ゲームの画面を、すごく近づいて見てみると…</li>
+          <li>小さな四角の「マス」が ならんでいるのが見えるよ。</li>
+          <li>この １マスのことを「<b style="color: var(--yellow);">ピクセル</b>」または「<b style="color: var(--yellow);">ドット</b>」と いうんだ。</li>
+          <li>ピクセル １つには、１つだけ 色がぬれる。</li>
+          <li>たくさん集まると、キャラクターや 背景が描ける！</li>
+        </ul>
+        <div style="margin-top: 28px; padding: 18px 24px; background: var(--yellow); color: #0a0e27; border-radius: 8px; font-weight: 800; font-size: 24px; display: inline-block;">
+          ★ まとめ：ピクセル ＝ ドット ＝ 絵の いちばん小さなつぶ
+        </div>
+      </div>
+      <div class="panel zoom-demo">
+        <div class="zoom-label">◆ クリックしてみよう！ ◆</div>
+        <div id="zoom-demo-host" style="display:flex; flex-direction:column; align-items:center; gap:20px;"></div>
+        <button class="btn" id="zoom-toggle">🔍 ズームイン</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: 8x8時代 -->
+  <section class="slide slide-4" data-label="8x8時代">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">STAGE 2-1 ・ 1970s-80s</span>
+      <h1 style="font-size: 64px;">むかしは <span style="color: var(--magenta);">８×８</span> から</h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">アーケードゲームの時代、たった ６４マスで描いていた！</p>
+    <div class="main">
+      <div class="panel">
+        <div style="display:flex; align-items:center; gap: 24px; margin-bottom: 20px;">
+          <div class="big-num">64</div>
+          <div>
+            <div style="font-size: 24px; font-weight: 800;">マスしか使えなかった！</div>
+            <div style="font-size: 24px; color: var(--muted); margin-top: 8px;">８マス × ８マス ＝ ６４マス</div>
+          </div>
+        </div>
+        <p style="font-size: 24px; line-height: 1.6;">
+          昔のコンピュータは メモリが とても少なかったので、<br>
+          絵にたくさんのマスを 使えなかったんだ。<br><br>
+          それでも デザイナーさんは、<br>
+          「<b style="color: var(--yellow);">なにの キャラか</b>」が ちゃんとわかるように、<br>
+          すごい くふうで描いたよ。
+        </p>
+      </div>
+      <div class="char-grid">
+        <div class="panel char-card">
+          <canvas class="pixel-canvas bob" data-art="smile_8" width="160" height="160"></canvas>
+          <div class="label">スマイル</div>
+        </div>
+        <div class="panel char-card">
+          <canvas class="pixel-canvas bob" data-art="heart_8" width="160" height="160" style="animation-delay:.3s;"></canvas>
+          <div class="label">ハート</div>
+        </div>
+        <div class="panel char-card">
+          <canvas class="pixel-canvas bob" data-art="mushroom_8" width="160" height="160" style="animation-delay:.6s;"></canvas>
+          <div class="label">きのこ</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="padding: 20px 28px; display:flex; gap: 20px; align-items: center; border-color: var(--yellow); z-index:1;">
+      <span style="font-family: var(--font-retro); font-size: 24px; color: var(--yellow); flex-shrink:0;">★ MINI TRIVIA</span>
+      <p style="font-size: 24px;">レトロな アーケードゲームの人気者たちも、この時代のキャラ。少ないマスでも、みんなの心に のこる形になったんだ！</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: 16x16 -->
+  <section class="slide slide-evolve slide-5" data-label="16x16時代">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">STAGE 2-2 ・ 1980s</span>
+      <h1 style="font-size: 64px;">もっと細かく、<span style="color: var(--cyan);">１６×１６</span></h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">ファミコン〜ゲームボーイの時代、マスが ４ばいに！</p>
+    <div class="body">
+      <div class="panel">
+        <div style="display:flex; align-items:center; gap: 24px; margin-bottom: 16px;">
+          <div style="font-family: var(--font-retro); font-size: 56px; color: var(--cyan);">256</div>
+          <div>
+            <div style="font-size: 24px; font-weight: 800;">マスに 進化！</div>
+            <div style="font-size: 24px; color: var(--muted); margin-top: 6px;">１６ × １６ ＝ ２５６マス</div>
+          </div>
+        </div>
+        <ul>
+          <li>目や 口、ぼうし、くつ まで 区別できる</li>
+          <li>色も 数十色から 選べるように</li>
+          <li>かげをつけて「立体っぽく」見せられる</li>
+        </ul>
+        <div style="margin-top: 20px; padding: 14px 20px; background: rgba(95,241,255,0.1); border-radius: 6px; font-size: 24px;">
+          ６４マス → ２５６マス。<span style="color: var(--yellow); font-weight: 700;">なんと ４ばい！</span>
+        </div>
+      </div>
+      <div class="panel hero-stage">
+        <canvas class="pixel-canvas bob" data-art="hero_16" width="256" height="256"></canvas>
+        <div style="font-family: var(--font-retro); font-size: 24px; color: var(--cyan);">16 × 16 ヒーロー</div>
+        <canvas class="pixel-canvas bob" data-art="mushroom_16" width="200" height="200" style="animation-delay:.4s;"></canvas>
+        <div style="font-family: var(--font-retro); font-size: 24px; color: var(--cyan);">16 × 16 キノコ</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: 32x32 -->
+  <section class="slide slide-evolve slide-6" data-label="32x32時代">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">STAGE 2-3 ・ 1990s</span>
+      <h1 style="font-size: 64px;">ドット絵の <span style="color: var(--yellow);">黄金時代</span></h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">スーパーファミコン世代、３２×３２で ぐっと細かく！</p>
+    <div class="body">
+      <div class="panel yellow">
+        <div style="display:flex; align-items:center; gap: 24px; margin-bottom: 16px;">
+          <div style="font-family: var(--font-retro); font-size: 56px; color: var(--yellow);">1024</div>
+          <div>
+            <div style="font-size: 24px; font-weight: 800;">マス ！</div>
+            <div style="font-size: 24px; color: var(--muted); margin-top: 6px;">３２ × ３２ ＝ １０２４マス</div>
+          </div>
+        </div>
+        <ul>
+          <li>なめらかな 形</li>
+          <li>「かげ」や「ひかり」を 色で表現</li>
+          <li>かみの毛の 一本いっぽんまで 描けちゃう</li>
+        </ul>
+        <div style="margin-top: 20px; padding: 14px 20px; background: rgba(255,223,61,0.15); border-radius: 6px; font-size: 24px;">
+          ドット絵の <b style="color: var(--yellow);">職人さん</b>たちが、絵画のようなドット絵を生んだ時代。今でも レトロゲームとして 大人気！
+        </div>
+      </div>
+      <div class="panel hero-stage">
+        <canvas class="pixel-canvas bob" data-art="hero_32" width="384" height="384"></canvas>
+        <div style="font-family: var(--font-retro); font-size: 24px; color: var(--yellow);">32 × 32 ヒーロー（細かい！）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: ハートで進化比較 -->
+  <section class="slide slide-7" data-label="ハート進化">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">STAGE 3 ・ 進化比較</span>
+      <h1 style="font-size: 60px;">ハートで みる <span style="color: var(--magenta);">進化</span></h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">マスが ふえるほど、絵は なめらかに！</p>
+    <div class="row">
+      <div class="panel compare-card">
+        <canvas class="pixel-canvas" data-heart="8" width="160" height="160"></canvas>
+        <div class="size">8 × 8</div>
+        <div class="note">かんたん・かわいい</div>
+      </div>
+      <div class="panel compare-card">
+        <canvas class="pixel-canvas" data-heart="16" width="160" height="160"></canvas>
+        <div class="size">16 × 16</div>
+        <div class="note">ゲームキャラ</div>
+      </div>
+      <div class="panel compare-card">
+        <canvas class="pixel-canvas" data-heart="32" width="160" height="160"></canvas>
+        <div class="size">32 × 32</div>
+        <div class="note">ていねい・美しい</div>
+      </div>
+      <div class="panel compare-card" style="border-color: var(--green);">
+        <svg width="160" height="160" viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="hg" cx="35%" cy="30%"><stop offset="0%" stop-color="#ff9ab3"/><stop offset="60%" stop-color="#e63946"/><stop offset="100%" stop-color="#8b1538"/></radialGradient>
+          </defs>
+          <path d="M50 88 C 10 60, 10 25, 32 25 C 42 25, 48 32, 50 38 C 52 32, 58 25, 68 25 C 90 25, 90 60, 50 88 Z" fill="url(#hg)"/>
+        </svg>
+        <div class="size" style="color: var(--green);">SMOOTH</div>
+        <div class="note">3D ／ なめらか</div>
+      </div>
+    </div>
+    <div class="arrow">マスが ４ばい → １６ばい → そして ３Ｄへ！</div>
+  </section>
+
+  <!-- SLIDE 8: 3D -->
+  <section class="slide slide-8" data-label="3Dへ">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">BOSS STAGE ・ 1994-</span>
+      <h1 style="font-size: 64px;">そして <span style="color: var(--green);">３Ｄ</span>（立体）へ</h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">点 → 線 → 三角形（ポリゴン）→ 立体</p>
+    <div class="body">
+      <div class="panel">
+        <h3 style="color: var(--green); margin-bottom: 16px;">三角形を あつめて 立体を作る！</h3>
+        <p style="font-size: 24px; line-height: 1.7;">
+          コンピュータの 性能が すごく上がって、もう「マス」で 描くだけじゃなくなった。<br><br>
+          ３Ｄゲームでは、<b style="color: var(--green);">小さな三角形（ポリゴン）</b>を たくさん集めて、立体の キャラや世界を つくるんだ。<br><br>
+          最初は カクカクしていたけれど、ポリゴンの 数が ふえて、<b style="color: var(--cyan);">今は なめらかに！</b>
+        </p>
+        <div style="margin-top: 24px; padding: 16px 22px; background: rgba(95,247,125,0.1); border: 2px dashed var(--green); border-radius: 6px; font-size: 24px;">
+          ★ いまのゲームは <b style="color: var(--green);">数百万個</b> の三角形！<br>
+          だから 人のかおも、本物そっくりに 見えるよ。
+        </div>
+      </div>
+      <div class="polygon-demo">
+        <div class="polygon-stage">
+          <svg viewBox="0 0 200 200" id="poly-svg">
+            <!-- 低ポリ キャラ：段階的に細かくなる -->
+          </svg>
+        </div>
+        <div style="display:flex; align-items:center; gap: 14px; width: 100%;">
+          <span style="font-family: var(--font-pixel); font-size: 24px; min-width: 90px;">ポリゴン:</span>
+          <input type="range" class="pixel-slider" id="poly-slider" min="0" max="3" step="1" value="0">
+          <span id="poly-count" style="font-family: var(--font-retro); font-size: 24px; color: var(--cyan); min-width: 90px; text-align: right;">5 枚</span>
+        </div>
+        <div style="font-size: 24px; color: var(--muted); margin-top: -6px;">スライダーを 動かしてみよう！</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: エディタ -->
+  <section class="slide slide-9" data-label="エディタ">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">STAGE 4 ・ やってみよう</span>
+      <h1 style="font-size: 60px;">ドット絵に <span style="color: var(--yellow);">ちょうせん</span>！</h1>
+    </div>
+    <p class="subtitle" style="z-index:1;">１６×１６で オリジナルキャラを 描いてみよう</p>
+    <div class="body">
+      <div class="tips">
+        <div class="tip">
+          <div class="tn">①</div>
+          <div class="tb"><b>何を描くか</b> きめよう<br><span style="color: var(--muted); font-size: 24px;">キャラ？ くだもの？ きのこ？</span></div>
+        </div>
+        <div class="tip">
+          <div class="tn">②</div>
+          <div class="tb"><b>シルエット</b>（まわりの形）から<br><span style="color: var(--muted); font-size: 24px;">まず 濃い色で ふちどりを 決める</span></div>
+        </div>
+        <div class="tip">
+          <div class="tn">③</div>
+          <div class="tb">中の <b>色</b>を ぬろう<br><span style="color: var(--muted); font-size: 24px;">２〜４色で ＯＫ</span></div>
+        </div>
+        <div class="tip">
+          <div class="tn">④</div>
+          <div class="tb"><b>ひかり・かげ</b>を 少し<br><span style="color: var(--muted); font-size: 24px;">たった１マスでも 立体的に！</span></div>
+        </div>
+        <div style="margin-top: 8px; padding: 16px 20px; background: var(--magenta); color: #fff; border-radius: 8px; font-weight: 700; font-size: 24px;">
+          ◆ 方眼紙でも できるよ。友だちと みせあいっこしよう！
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <div class="swatches" id="swatches"></div>
+          <button class="btn yellow" id="btn-clear" style="font-size: 24px; padding: 10px 18px;">🗑 クリア</button>
+          <button class="btn magenta" id="btn-save" style="font-size: 24px; padding: 10px 18px;">📷 保存</button>
+        </div>
+        <div class="canvas-wrap">
+          <div id="pixel-editor"></div>
+        </div>
+        <div class="preset-row">
+          <span style="font-family: var(--font-pixel); font-size: 24px; color: var(--muted); align-self:center; margin-right: 6px;">おてほん:</span>
+          <button class="preset-btn" data-preset="hero">ヒーロー</button>
+          <button class="preset-btn" data-preset="mushroom">きのこ</button>
+          <button class="preset-btn" data-preset="blank">からっぽ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: まとめ -->
+  <section class="slide slide-10" data-label="まとめ">
+    <div style="display:flex; align-items:baseline; gap:24px; z-index:1;">
+      <span class="retro-tag">GAME CLEAR ・ まとめ</span>
+      <h1 style="font-size: 72px;">今日の <span style="color: var(--yellow);">まとめ</span></h1>
+    </div>
+    <div class="grid-4">
+      <div class="panel summary-card">
+        <div class="sn">01</div>
+        <div>
+          <h3>ピクセル ＝ ドット</h3>
+          <p>絵の いちばん小さな「マス」。１マスに １色だけ ぬれる、それが あつまって絵になる。</p>
+        </div>
+      </div>
+      <div class="panel summary-card magenta">
+        <div class="sn" style="color: var(--magenta);">02</div>
+        <div>
+          <h3>マスが ふえると…</h3>
+          <p>８×８ → １６×１６ → ３２×３２ と マスがふえるたびに、絵は どんどん なめらかに。</p>
+        </div>
+      </div>
+      <div class="panel summary-card green">
+        <div class="sn" style="color: var(--green);">03</div>
+        <div>
+          <h3>３Ｄ は 三角形の 集まり</h3>
+          <p>今のゲームの 立体キャラは、たくさんの ポリゴン（三角形）で できているんだ。</p>
+        </div>
+      </div>
+      <div class="panel summary-card" style="border-color: var(--yellow);">
+        <div class="sn" style="color: var(--yellow);">04</div>
+        <div>
+          <h3>ドット絵は 今も 人気！</h3>
+          <p>少ないマスで 工夫して描く ドット絵は、今も 世界中で 愛されている アートの形。</p>
+        </div>
+      </div>
+    </div>
+    <div class="final">
+      <span style="font-family: var(--font-retro); font-size: 24px;">★</span>
+      きみも ドット絵デザイナーに なれる！ できた キャラは、先生や おうちの人に みせてみよう。
+      <span style="font-family: var(--font-retro); font-size: 24px;">★</span>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="pixel-art.js"></script>
+<script src="sfx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
